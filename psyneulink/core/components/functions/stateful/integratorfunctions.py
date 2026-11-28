@@ -2594,8 +2594,7 @@ class DriftDiffusionIntegrator(IntegratorFunction):  # -------------------------
         val = builder.fmul(val, time_step_size)
         val = builder.fadd(val, prev_val)
 
-        sqrt_f = ctx.get_builtin("sqrt", [ctx.float_ty])
-        factor = builder.call(sqrt_f, [time_step_size])
+        factor = pnlvm.helpers.sqrt(ctx, builder, time_step_size)
         factor = builder.fmul(noise, factor)
         factor = builder.fmul(rand_val, factor)
 
@@ -3956,12 +3955,10 @@ class LeakyCompetingIntegrator(IntegratorFunction):  # -------------------------
         in_val = builder.load(in_ptr)
 
         ret = builder.fmul(prev_val, rate)
-        # ret = builder.fadd(ret, in_val)
         ret = builder.fsub(in_val, ret)
         ret = builder.fmul(ret, time_step)
 
-        sqrt_f = ctx.get_builtin("sqrt", [ctx.float_ty])
-        mod_step = builder.call(sqrt_f, [time_step])
+        mod_step = pnlvm.helpers.sqrt(ctx, builder, time_step)
         mod_noise = builder.fmul(noise, mod_step)
 
         ret = builder.fadd(ret, prev_val)

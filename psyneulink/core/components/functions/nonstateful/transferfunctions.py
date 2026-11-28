@@ -2120,8 +2120,7 @@ class Normalize(DeterministicTransferFunction):
 
         sq_sum = builder.load(sq_sum_ptr)
 
-        sqrt_f = ctx.get_builtin("sqrt", [ctx.float_ty])
-        nrm = builder.call(sqrt_f, [sq_sum])
+        nrm = pnvlm.helpers.sqrt(ctx, builder, sq_sum)
 
         # denom = max(nrm, eps)
         use_nrm = builder.fcmp_ordered(">=", nrm, eps)
@@ -2181,9 +2180,8 @@ class Normalize(DeterministicTransferFunction):
             new_sum = b.fadd(cur_sum, val_sq)
             b.store(new_sum, out_sq_sum_ptr)
 
-        sqrt_f = ctx.get_builtin("sqrt", [ctx.float_ty])
         out_sq_sum = builder.load(out_sq_sum_ptr)
-        out_norm = builder.call(sqrt_f, [out_sq_sum])
+        out_norm = pnlvm.helpers.sqrt(ctx, builder, out_sq_sum)
 
         one = ctx.float_ty(1)
         inv_eps = builder.fdiv(one, eps)
@@ -2412,7 +2410,6 @@ class Gaussian(DeterministicTransferFunction):  # ------------------------------
         offset = pnlvm.helpers.load_extract_scalar_array_one(builder, offset_ptr)
 
         exp_f = ctx.get_builtin("exp", [ctx.float_ty])
-        sqrt_f = ctx.get_builtin("sqrt", [ctx.float_ty])
 
         var = builder.load(ptri)
         exp_num = builder.fsub(var, bias)
@@ -2425,7 +2422,7 @@ class Gaussian(DeterministicTransferFunction):  # ------------------------------
         numerator = builder.call(exp_f, [exp])
 
         denom = builder.fmul(standard_deviation.type(2 * pi), standard_deviation)
-        denom = builder.call(sqrt_f, [denom])
+        denom = pnlvm.helpers.sqrt(ctx, builder, denom)
         val = builder.fdiv(numerator, denom)
 
         val = builder.fmul(scale, val)

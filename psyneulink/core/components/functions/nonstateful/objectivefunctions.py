@@ -1061,7 +1061,6 @@ class Distance(ObjectiveFunction):
         with pnlvm.helpers.array_ptr_loop(builder, v1, id=metric) as args:
             inner(*args, **inner_kwargs)
 
-        sqrt = ctx.get_builtin("sqrt", [ctx.float_ty])
         fabs = ctx.get_builtin("fabs", [ctx.float_ty])
 
         if metric == NORMED_L0_SIMILARITY:
@@ -1075,7 +1074,7 @@ class Distance(ObjectiveFunction):
 
         elif metric == EUCLIDEAN:
             ret = builder.load(acc_ptr)
-            ret = builder.call(sqrt, [ret])
+            ret = pnlvm.helpers.sqrt(ctx, builder, ret)
 
         elif metric == MAX_ABS_DIFF:
             ret = builder.load(max_diff_ptr)
@@ -1083,9 +1082,9 @@ class Distance(ObjectiveFunction):
         elif metric in {COSINE, COSINE_SIMILARITY}:
             numer = builder.load(inner_kwargs['numer_acc'])
             denom1 = builder.load(inner_kwargs['denom1_acc'])
-            denom1 = builder.call(sqrt, [denom1])
+            denom1 = pnlvm.helpers.sqrt(ctx, builder, denom1)
             denom2 = builder.load(inner_kwargs['denom2_acc'])
-            denom2 = builder.call(sqrt, [denom2])
+            denom2 = pnlvm.helpers.sqrt(ctx, builder, denom2)
             denom = builder.fmul(denom1, denom2)
 
             ret = builder.fdiv(numer, denom)
@@ -1143,7 +1142,7 @@ class Distance(ObjectiveFunction):
 
             # Denominator: sqrt(D_X * D_Y)
             denominator = builder.fmul(dx, dy)
-            denominator = builder.call(sqrt, [denominator])
+            denominator = pnlvm.helpers.sqrt(ctx, builder, denominator)
 
             corr = builder.fdiv(numerator, denominator)
 

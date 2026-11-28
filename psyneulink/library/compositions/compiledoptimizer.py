@@ -107,7 +107,6 @@ class AdamOptimizer(Optimizer):
 
         # get methods needed
         pow_f = ctx.import_llvm_function("__pnl_builtin_pow")
-        sqrt_f = ctx.get_builtin("sqrt", [ctx.float_ty])
 
         lr = ctx.float_ty(self.lr)
         eps = ctx.float_ty(self.eps)
@@ -202,8 +201,8 @@ class AdamOptimizer(Optimizer):
                 with pnlvm.helpers.for_loop_zero_inc(b1, ctx.int32_ty(dim_y), "optimizer_w_upd_inner") as (b2, weight_column):
                     # sqrt(v_t) + eps
                     v_t_value = b2.load(b2.gep(v_t_ptr, [zero, weight_row, weight_column]))
-                    value = b2.call(sqrt_f, [v_t_value])
-                    denom = b2.call(sqrt_f, [one_minus_b2_pow])
+                    value = pnlvm.helpers.sqrt(ctx, builder, v_t_value)
+                    denom = pnlvm.helpers.sqrt(ctx, builder, one_minus_b2_pow)
                     value = b2.fdiv(value, denom)
                     value = b2.fadd(value, eps)
                     pnlvm.helpers.printf(ctx, builder, "val %.20f\n", value, tags={"torch"})

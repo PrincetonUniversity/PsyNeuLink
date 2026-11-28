@@ -899,8 +899,7 @@ def _setup_mt_rand_normal(ctx, state_ty, gen_float):
     f = builder.fmul(f, f.type(-2.0))
     f = builder.fdiv(f, r2)
 
-    sqrt_f = ctx.get_builtin("sqrt", [f.type])
-    f = builder.call(sqrt_f, [f])
+    f = helpers.sqrt(ctx, builder, f)
 
     val = builder.fmul(f, x2)
     builder.store(val, out)
