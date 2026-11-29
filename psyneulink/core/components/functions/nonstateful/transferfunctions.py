@@ -2183,11 +2183,10 @@ class Normalize(DeterministicTransferFunction):
         out_sq_sum = builder.load(out_sq_sum_ptr)
         out_norm = pnlvm.helpers.sqrt(ctx, builder, out_sq_sum)
 
-        one = ctx.float_ty(1)
-        inv_eps = builder.fdiv(one, eps)
+        inv_eps = builder.fdiv(epf.type(1), eps)
 
         # If ||all_out|| < 1, then we are in the clamped branch: y = x / eps
-        is_clamped = builder.fcmp_ordered("<", out_norm, one)
+        is_clamped = builder.fcmp_ordered("<", out_norm, out_norm.type(1))
 
         with pnlvm.helpers.array_ptr_loop(builder, all_out, id="derivative") as (b, idx):
             y_ptr = b.gep(all_out, [ctx.int32_ty(0), idx])
@@ -2201,7 +2200,7 @@ class Normalize(DeterministicTransferFunction):
             # For now, keep the simple approximation:
             # J_ii ≈ 1 - y_i^2
             y_sq = b.fmul(y, y)
-            unclamped = b.fsub(one, y_sq)
+            unclamped = b.fsub(y_sq.type(1), y_sq)
 
             val = b.select(is_clamped, inv_eps, unclamped)
 
@@ -2210,8 +2209,7 @@ class Normalize(DeterministicTransferFunction):
 
         return builder
 
-    def _gen_llvm_function_body(self, ctx, builder, params, state, arg_in, arg_out, *,
-                                tags: frozenset):
+    def _gen_llvm_function_body(self, ctx, builder, params, state, arg_in, arg_out, *, tags: frozenset):
         if "derivative" in tags or "derivative_out" in tags:
             return self._gen_llvm_function_derivative_body(ctx, builder, params, state, arg_in, arg_out, tags=tags)
 
