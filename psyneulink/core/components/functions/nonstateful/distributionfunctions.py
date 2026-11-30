@@ -1501,10 +1501,9 @@ class DriftDiffusionAnalytical(DistributionFunction):  # -----------------------
 
                 noise_tmp = builder.fdiv(noise_sqr, noise_sqr.type(2))
 
-                log_f = ctx.get_builtin("log", [bias_adj.type])
                 bias_tmp = builder.fsub(bias_adj.type(1), bias_adj)
                 bias_tmp = builder.fdiv(bias_adj, bias_tmp)
-                bias_log = builder.call(log_f, [bias_tmp])
+                bias_log = pnlvm.helpers.log(ctx, builder, bias_tmp)
                 y0tilde = builder.fmul(noise_tmp, bias_log)
 
                 assert not self.shenhav_et_al_compat_mode

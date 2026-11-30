@@ -894,8 +894,7 @@ def _setup_mt_rand_normal(ctx, state_ty, gen_float):
     builder.cbranch(loop_cond, loop_block, out_block).set_weights([1, 99])
 
     builder.position_at_end(out_block)
-    log_f = ctx.get_builtin("log", [r2.type])
-    f = builder.call(log_f, [r2])
+    f = helpers.log(ctx, builder, r2)
     f = builder.fmul(f, f.type(-2.0))
     f = builder.fdiv(f, r2)
 
