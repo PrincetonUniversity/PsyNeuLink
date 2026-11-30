@@ -907,11 +907,10 @@ class Exponential(DeterministicTransferFunction):  # ---------------------------
         scale = pnlvm.helpers.load_extract_scalar_array_one(builder, scale_ptr)
         offset = pnlvm.helpers.load_extract_scalar_array_one(builder, offset_ptr)
 
-        exp_f = ctx.get_builtin("exp", [ctx.float_ty])
         val = builder.load(ptri)
         val = builder.fmul(val, rate)
         val = builder.fadd(val, bias)
-        val = builder.call(exp_f, [val])
+        val = pnlvm.helpers.exp(ctx, builder, val)
 
         if "derivative" in tags:
             # f'(x) = s*r*e^(r*x + b)
@@ -1209,7 +1208,6 @@ class Logistic(DeterministicTransferFunction):  # ------------------------------
         x_0 = pnlvm.helpers.load_extract_scalar_array_one(builder, x_0_ptr)
         offset = pnlvm.helpers.load_extract_scalar_array_one(builder, offset_ptr)
         scale = pnlvm.helpers.load_extract_scalar_array_one(builder, scale_ptr)
-        exp_f = ctx.get_builtin("exp", [ctx.float_ty])
         val = builder.load(ptri)
 
         if "derivative_out" not in tags:
@@ -1217,7 +1215,7 @@ class Logistic(DeterministicTransferFunction):  # ------------------------------
             val = builder.fsub(val, x_0)  # variable + bias - x_0
             val = builder.fmul(val, gain)  # gain * (variable + bias - x_0)
             val = builder.fneg(val)  # -gain * (variable + bias - x_0)
-            val = builder.call(exp_f, [val])  # e^(-gain * (variable + bias - x_0))
+            val = pnlvm.helpers.exp(ctx, builder, val) # e^(-gain * (variable + bias - x_0))
             val = builder.fadd(val.type(1), val)  # 1 + e^(-gain * (variable + bias - x_0))
             val = builder.fdiv(val.type(1), val)  # 1 / (1 + e^(-gain * (variable + bias - x_0)))
             val = builder.fmul(val, scale)  # scale * (1 / (1 + e^(-gain * (variable + bias - x_0)))
@@ -1509,7 +1507,6 @@ class Tanh(DeterministicTransferFunction):  # ----------------------------------
         scale = pnlvm.helpers.load_extract_scalar_array_one(builder, scale_ptr)
 
         variable = builder.load(ptri)
-        exp_f = ctx.get_builtin("exp", [ctx.float_ty])
 
         if "derivative" in tags:
             exponent = builder.fadd(variable, bias)
@@ -1521,7 +1518,7 @@ class Tanh(DeterministicTransferFunction):  # ----------------------------------
             mult = builder.fmul(gain, scale)
             mult = builder.fmul(mult.type(-2), mult)
 
-            exp_val = builder.call(exp_f, [exponent])
+            exp_val = pnlvm.helpers.exp(ctx, builder, exponent)
             numerator = builder.fmul(exp_val.type(-2), exp_val)
 
             denominator = builder.fadd(exp_val.type(1), exp_val)
@@ -1536,7 +1533,7 @@ class Tanh(DeterministicTransferFunction):  # ----------------------------------
             exp_val = builder.fadd(exp_val, offset)
             exp_val = builder.fmul(exp_val.type(-2), exp_val)
 
-            val = builder.call(exp_f, [exp_val])
+            val = pnlvm.helpers.exp(ctx, builder, exp_val)
             val1 = builder.fsub(val.type(1), val)
             val2 = builder.fadd(val.type(1), val)
             val = builder.fdiv(val1, val2)
@@ -2407,8 +2404,6 @@ class Gaussian(DeterministicTransferFunction):  # ------------------------------
         scale = pnlvm.helpers.load_extract_scalar_array_one(builder, scale_ptr)
         offset = pnlvm.helpers.load_extract_scalar_array_one(builder, offset_ptr)
 
-        exp_f = ctx.get_builtin("exp", [ctx.float_ty])
-
         var = builder.load(ptri)
         exp_num = builder.fsub(var, bias)
         exp_num = builder.fmul(exp_num, exp_num)
@@ -2417,7 +2412,7 @@ class Gaussian(DeterministicTransferFunction):  # ------------------------------
         exp_denom = builder.fmul(standard_deviation, standard_deviation)
         exp_denom = builder.fmul(exp_denom.type(2), exp_denom)
         exp = builder.fdiv(exp_num, exp_denom)
-        numerator = builder.call(exp_f, [exp])
+        numerator = pnlvm.helpers.exp(ctx, builder, exp)
 
         denom = builder.fmul(standard_deviation.type(2 * pi), standard_deviation)
         denom = pnlvm.helpers.sqrt(ctx, builder, denom)
@@ -3742,10 +3737,9 @@ class SoftMax(TransferFunction):
     def __gen_llvm_exp_sum(self, builder, index, ctx, vi, gain, exp_sum_ptr):
         ptri = builder.gep(vi, [ctx.int32_ty(0), index])
 
-        exp_f = ctx.get_builtin("exp", [ctx.float_ty])
-        orig_val = builder.load(ptri)
-        val = builder.fmul(orig_val, gain)
-        exp_val = builder.call(exp_f, [val])
+        val = builder.load(ptri)
+        val = builder.fmul(val, gain)
+        exp_val = pnlvm.helpers.exp(ctx, builder, val)
 
         exp_sum = builder.load(exp_sum_ptr)
         new_exp_sum = builder.fadd(exp_sum, exp_val)
@@ -3754,10 +3748,10 @@ class SoftMax(TransferFunction):
     def __gen_llvm_exp_div(self, builder, index, ctx, vi, vo, gain, exp_sum):
         ptro = builder.gep(vo, [ctx.int32_ty(0), index])
         ptri = builder.gep(vi, [ctx.int32_ty(0), index])
-        exp_f = ctx.get_builtin("exp", [ctx.float_ty])
-        orig_val = builder.load(ptri)
-        val = builder.fmul(orig_val, gain)
-        val = builder.call(exp_f, [val])
+
+        val = builder.load(ptri)
+        val = builder.fmul(val, gain)
+        val = pnlvm.helpers.exp(ctx, builder, val)
         val = builder.fdiv(val, exp_sum)
 
         builder.store(val, ptro)
