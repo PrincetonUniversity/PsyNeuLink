@@ -2601,7 +2601,7 @@ class DriftDiffusionIntegrator(IntegratorFunction):  # -------------------------
         val = builder.fadd(val, factor)
 
         val = builder.fadd(val, offset)
-        neg_threshold = pnlvm.helpers.fneg(builder, threshold)
+        neg_threshold = builder.fneg(threshold)
         val = pnlvm.helpers.fclamp(builder, val, neg_threshold, threshold)
 
         # Store value result
@@ -5169,7 +5169,7 @@ class FitzHughNagumoIntegrator(
         v_2 = builder.call(pow_f, [v, v.type(2.0)])
         tmp2 = builder.fmul(tmp2, v_2)
 
-        thr_neg = pnlvm.helpers.fneg(builder, threshold)
+        thr_neg = builder.fneg(threshold)
         tmp3 = builder.fmul(thr_neg, param_vals["c_v"])
         tmp3 = builder.fmul(tmp3, v)
 

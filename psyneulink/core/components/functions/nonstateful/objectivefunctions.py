@@ -1530,7 +1530,7 @@ class LossFunction(ObjectiveFunction):
             result = builder.fmul(diff, diff)
 
         elif loss == Loss.POISSON_NLL:
-            m_target = pnlvm.helpers.fneg(builder, target)
+            m_target = builder.fneg(target)
             sample_p_e = builder.fadd(sample, sample.type(1e-9))
             log_sample = pnlvm.helpers.log(ctx, builder, sample_p_e)
             result = builder.fmul(m_target, log_sample)

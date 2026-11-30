@@ -1508,14 +1508,11 @@ class DriftDiffusionAnalytical(DistributionFunction):  # -----------------------
                 y0tilde = builder.fmul(noise_tmp, bias_log)
 
                 assert not self.shenhav_et_al_compat_mode
-                threshold_neg = pnlvm.helpers.fneg(builder, threshold)
-                new_y0tilde = builder.select(is_neg_drift, threshold_neg,
-                                                           threshold)
+                threshold_neg = builder.fneg(threshold)
+                new_y0tilde = builder.select(is_neg_drift, threshold_neg, threshold)
                 abs_y0tilde = builder.call(abs_f, [y0tilde])
-                abs_y0tilde_above_threshold = \
-                    builder.fcmp_ordered(">", abs_y0tilde, threshold)
-                y0tilde = builder.select(abs_y0tilde_above_threshold,
-                                         new_y0tilde, y0tilde)
+                abs_y0tilde_above_threshold = builder.fcmp_ordered(">", abs_y0tilde, threshold)
+                y0tilde = builder.select(abs_y0tilde_above_threshold, new_y0tilde, y0tilde)
 
                 x0tilde = builder.fdiv(y0tilde, drift_rate_normed)
 

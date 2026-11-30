@@ -171,7 +171,7 @@ class AdamOptimizer(Optimizer):
         # this is the new learning rate to use
         # NOTE: This differs from the version specified in the paper to numerically match with pytorch's implementation
         step_size = builder.fdiv(lr, one_minus_b1_pow)
-        step_size = pnlvm.helpers.fneg(builder, step_size)
+        step_size = builder.fneg(step_size)
 
         for idx, proj in enumerate(self._pytorch_model.projection_wrappers):
             proj_idx_ir = ctx.int32_ty(idx)
