@@ -373,11 +373,10 @@ class LinearTimer(TimerFunction):
         duration = pnlvm.helpers.load_extract_scalar_array_one(builder, duration_ptr)
         offset = pnlvm.helpers.load_extract_scalar_array_one(builder, offset_ptr)
 
-        exp_f = ctx.get_builtin("exp", [ctx.float_ty])
         val = builder.load(ptri)
         val = builder.fmul(val, duration)
         val = builder.fadd(val, initial)
-        val = builder.call(exp_f, [val])
+        val = pnlvm.helpers.exp(ctx, builder, val)
 
         if "derivative" in tags:
             # f'(x) = s*r*e^(r*x + b)
@@ -628,11 +627,10 @@ class AcceleratingTimer(TimerFunction):
         final = pnlvm.helpers.load_extract_scalar_array_one(builder, final_ptr)
         offset = pnlvm.helpers.load_extract_scalar_array_one(builder, offset_ptr)
 
-        exp_f = ctx.get_builtin("exp", [ctx.float_ty])
         val = builder.load(ptri)
         val = builder.fmul(val, duration)
         val = builder.fadd(val, initial)
-        val = builder.call(exp_f, [val])
+        val = pnlvm.helpers.exp(ctx, builder, val)
 
         if "derivative" in tags:
             # f'(x) = s*r*e^(r*x + b)
@@ -907,11 +905,10 @@ class DeceleratingTimer(TimerFunction):  # -------------------------------------
         final = pnlvm.helpers.load_extract_scalar_array_one(builder, final_ptr)
         offset = pnlvm.helpers.load_extract_scalar_array_one(builder, offset_ptr)
 
-        exp_f = ctx.get_builtin("exp", [ctx.float_ty])
         val = builder.load(ptri)
         val = builder.fmul(val, duration)
         val = builder.fadd(val, initial)
-        val = builder.call(exp_f, [val])
+        val = pnlvm.helpers.exp(ctx, builder, val)
 
         if "derivative" in tags:
             # f'(x) = s*r*e^(r*x + b)
@@ -1200,11 +1197,10 @@ class AsymptoticTimer(TimerFunction):  # ---------------------------------------
         initial = pnlvm.helpers.load_extract_scalar_array_one(builder, initial_ptr)
         final = pnlvm.helpers.load_extract_scalar_array_one(builder, final_ptr)
 
-        exp_f = ctx.get_builtin("exp", [ctx.float_ty])
         val = builder.load(ptri)
         val = builder.fmul(val, duration)
         val = builder.fadd(val, initial)
-        val = builder.call(exp_f, [val])
+        val = pnlvm.helpers.exp(ctx, builder, val)
 
         if "derivative" in tags:
             # f'(x) = s*r*e^(r*x + b)

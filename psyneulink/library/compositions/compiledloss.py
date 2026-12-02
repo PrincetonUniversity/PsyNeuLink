@@ -109,8 +109,7 @@ class CROSS_ENTROPYLoss(Loss):
             value_ptr = b1.gep(value, [index])
             target_ptr = b1.gep(target, [index])
             target_val = b1.load(target_ptr)
-            log_f = ctx.get_builtin("log", [target_val.type])
-            log = b1.call(log_f, [target_val])
+            log = pnlvm.helpers.log(ctx, builder, target_val)
             diff = b1.fmul(b1.load(value_ptr), log)
             b1.store(b1.fadd(b1.load(sum_ptr), diff), sum_ptr)
 

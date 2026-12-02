@@ -2594,15 +2594,14 @@ class DriftDiffusionIntegrator(IntegratorFunction):  # -------------------------
         val = builder.fmul(val, time_step_size)
         val = builder.fadd(val, prev_val)
 
-        sqrt_f = ctx.get_builtin("sqrt", [ctx.float_ty])
-        factor = builder.call(sqrt_f, [time_step_size])
+        factor = pnlvm.helpers.sqrt(ctx, builder, time_step_size)
         factor = builder.fmul(noise, factor)
         factor = builder.fmul(rand_val, factor)
 
         val = builder.fadd(val, factor)
 
         val = builder.fadd(val, offset)
-        neg_threshold = pnlvm.helpers.fneg(builder, threshold)
+        neg_threshold = builder.fneg(threshold)
         val = pnlvm.helpers.fclamp(builder, val, neg_threshold, threshold)
 
         # Store value result
@@ -3956,12 +3955,10 @@ class LeakyCompetingIntegrator(IntegratorFunction):  # -------------------------
         in_val = builder.load(in_ptr)
 
         ret = builder.fmul(prev_val, rate)
-        # ret = builder.fadd(ret, in_val)
         ret = builder.fsub(in_val, ret)
         ret = builder.fmul(ret, time_step)
 
-        sqrt_f = ctx.get_builtin("sqrt", [ctx.float_ty])
-        mod_step = builder.call(sqrt_f, [time_step])
+        mod_step = pnlvm.helpers.sqrt(ctx, builder, time_step)
         mod_noise = builder.fmul(noise, mod_step)
 
         ret = builder.fadd(ret, prev_val)
@@ -5172,7 +5169,7 @@ class FitzHughNagumoIntegrator(
         v_2 = builder.call(pow_f, [v, v.type(2.0)])
         tmp2 = builder.fmul(tmp2, v_2)
 
-        thr_neg = pnlvm.helpers.fneg(builder, threshold)
+        thr_neg = builder.fneg(threshold)
         tmp3 = builder.fmul(thr_neg, param_vals["c_v"])
         tmp3 = builder.fmul(tmp3, v)
 
