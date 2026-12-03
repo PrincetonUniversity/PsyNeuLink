@@ -519,7 +519,7 @@ class TestNested:
 
         gv = ocomp.show_graph(output_fmt='source', **show_graph_kwargs)
         assert gv.strip() == expected_output
-        render_show_graph(ocomp, **show_graph_kwargs, view=True)
+        render_show_graph(ocomp, **show_graph_kwargs)
 
 
 class TestLearning:
