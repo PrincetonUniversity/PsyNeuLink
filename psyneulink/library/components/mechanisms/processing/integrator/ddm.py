@@ -1197,7 +1197,7 @@ class DDM(ProcessingMechanism):
                                                ctx.int32_ty(self.DECISION_VARIABLE_INDEX),
                                                ctx.int32_ty(0)])
             threshold = builder.load(decision_ptr)
-            neg_threshold = pnlvm.helpers.fneg(builder, threshold)
+            neg_threshold = builder.fneg(threshold)
             res = builder.select(thr_cmp, neg_threshold, threshold)
 
             builder.store(res, decision_ptr)

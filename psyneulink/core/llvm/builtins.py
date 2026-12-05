@@ -420,7 +420,7 @@ def setup_csch(ctx):
     # 2/(e**x - e**-x)
     ex = builder.call(exp_f, [x])
 
-    nx = helpers.fneg(builder, x)
+    nx = builder.fneg(x)
     enx = builder.call(exp_f, [nx])
     den = builder.fsub(ex, enx)
     num = den.type(2)
@@ -508,7 +508,7 @@ def _generate_get_printf_address(module):
 
 def _generate_cpu_builtins_module(_float_ty):
     """Generate function wrappers for log, exp, and pow intrinsics."""
-    module = ir.Module(name="cpu_builtins")
+    module = ir.Module(name="pnl_builtins_cpu")
     for intrinsic in ('sin', 'cos', 'exp', 'log'):
         _generate_intrinsic_wrapper(module, intrinsic, _float_ty, [_float_ty])
 
@@ -894,13 +894,11 @@ def _setup_mt_rand_normal(ctx, state_ty, gen_float):
     builder.cbranch(loop_cond, loop_block, out_block).set_weights([1, 99])
 
     builder.position_at_end(out_block)
-    log_f = ctx.get_builtin("log", [r2.type])
-    f = builder.call(log_f, [r2])
+    f = helpers.log(ctx, builder, r2)
     f = builder.fmul(f, f.type(-2.0))
     f = builder.fdiv(f, r2)
 
-    sqrt_f = ctx.get_builtin("sqrt", [f.type])
-    f = builder.call(sqrt_f, [f])
+    f = helpers.sqrt(ctx, builder, f)
 
     val = builder.fmul(f, x2)
     builder.store(val, out)
@@ -2068,7 +2066,7 @@ def _setup_philox_rand_normal(ctx, state_ty, gen_float, gen_int, wi_data, ki_dat
     x = builder.fmul(rabs_f, wi)
 
     # Apply sign
-    neg_x = helpers.fneg(builder, x)
+    neg_x = builder.fneg(x)
     x = builder.select(builder.trunc(sign, ctx.bool_ty), neg_x, x)
 
     ki = _load_ki(builder, idx, itype, ki_data)
@@ -2087,16 +2085,16 @@ def _setup_philox_rand_normal(ctx, state_ty, gen_float, gen_int, wi_data, ki_dat
         # xx = -ziggurat_nor_inv_r * npy_log1p(-next_double(bitgen_state));
         builder.call(gen_float, [state, tmp_fptype])
         xx = builder.load(tmp_fptype)
-        xx = helpers.fneg(builder, xx)
+        xx = builder.fneg(xx)
         xx = helpers.log1p(ctx, builder, xx)
         xx = builder.fmul(xx.type(-ZIGGURAT_NOR_INV_R), xx)
 
         # yy = -npy_log1p(-next_double(bitgen_state));
         builder.call(gen_float, [state, tmp_fptype])
         yy = builder.load(tmp_fptype)
-        yy = helpers.fneg(builder, yy)
+        yy = builder.fneg(yy)
         yy = helpers.log1p(ctx, builder, yy)
-        yy = helpers.fneg(builder, yy)
+        yy = builder.fneg(yy)
 
         # if (yy + yy > xx * xx)
         lhs = builder.fadd(yy, yy)
@@ -2105,7 +2103,7 @@ def _setup_philox_rand_normal(ctx, state_ty, gen_float, gen_int, wi_data, ki_dat
         with builder.if_then(cond):
             # return ((rabs >> 8) & 0x1) ? -(ziggurat_nor_r + xx) : ziggurat_nor_r + xx;
             val = builder.fadd(xx.type(ZIGGURAT_NOR_R), xx)
-            neg_val = helpers.fneg(builder, val)
+            neg_val = builder.fneg(val)
             sign_cond = builder.lshr(rabs, rabs.type(8))
             sign_cond = builder.trunc(sign_cond, ctx.bool_ty)
             val = builder.select(sign_cond, neg_val, val)
