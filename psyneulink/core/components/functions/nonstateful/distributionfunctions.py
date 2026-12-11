@@ -1501,37 +1501,33 @@ class DriftDiffusionAnalytical(DistributionFunction):  # -----------------------
 
                 noise_tmp = builder.fdiv(noise_sqr, noise_sqr.type(2))
 
-                log_f = ctx.get_builtin("log", [bias_adj.type])
                 bias_tmp = builder.fsub(bias_adj.type(1), bias_adj)
                 bias_tmp = builder.fdiv(bias_adj, bias_tmp)
-                bias_log = builder.call(log_f, [bias_tmp])
+                bias_log = pnlvm.helpers.log(ctx, builder, bias_tmp)
                 y0tilde = builder.fmul(noise_tmp, bias_log)
 
                 assert not self.shenhav_et_al_compat_mode
-                threshold_neg = pnlvm.helpers.fneg(builder, threshold)
-                new_y0tilde = builder.select(is_neg_drift, threshold_neg,
-                                                           threshold)
+                threshold_neg = builder.fneg(threshold)
+                new_y0tilde = builder.select(is_neg_drift, threshold_neg, threshold)
                 abs_y0tilde = builder.call(abs_f, [y0tilde])
-                abs_y0tilde_above_threshold = \
-                    builder.fcmp_ordered(">", abs_y0tilde, threshold)
-                y0tilde = builder.select(abs_y0tilde_above_threshold,
-                                         new_y0tilde, y0tilde)
+                abs_y0tilde_above_threshold = builder.fcmp_ordered(">", abs_y0tilde, threshold)
+                y0tilde = builder.select(abs_y0tilde_above_threshold, new_y0tilde, y0tilde)
 
                 x0tilde = builder.fdiv(y0tilde, drift_rate_normed)
 
-                exp_f = ctx.get_builtin("exp", [bias_adj.type])
                 # Pre-compute the same values as Python above
                 neg2_x0tilde_atilde = builder.fmul(x0tilde.type(-2), x0tilde)
                 neg2_x0tilde_atilde = builder.fmul(neg2_x0tilde_atilde, atilde)
-                exp_neg2_x0tilde_atilde = builder.call(exp_f, [neg2_x0tilde_atilde])
+                exp_neg2_x0tilde_atilde = pnlvm.helpers.exp(ctx, builder, neg2_x0tilde_atilde)
 
                 n2_ztilde_atilde = builder.fmul(ztilde.type(2), ztilde)
                 n2_ztilde_atilde = builder.fmul(n2_ztilde_atilde, atilde)
-                exp_2_ztilde_atilde = builder.call(exp_f, [n2_ztilde_atilde])
+                exp_2_ztilde_atilde = pnlvm.helpers.exp(ctx, builder, n2_ztilde_atilde)
 
                 neg2_ztilde_atilde = builder.fmul(ztilde.type(-2), ztilde)
                 neg2_ztilde_atilde = builder.fmul(neg2_ztilde_atilde, atilde)
-                exp_neg2_ztilde_atilde = builder.call(exp_f, [neg2_ztilde_atilde])
+                exp_neg2_ztilde_atilde = pnlvm.helpers.exp(ctx, builder, neg2_ztilde_atilde)
+
                 # The final computation er
                 er_tmp1 = builder.fadd(exp_2_ztilde_atilde.type(1),
                                        exp_2_ztilde_atilde)
