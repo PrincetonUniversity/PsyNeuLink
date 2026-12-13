@@ -29,7 +29,3 @@ coverage != 7.6.5
 # https://pypi.org/project/torch/2.3.0/#files
 # the last available version (2.2.2) doesn't work with Numpy2.0
 numpy < 2; platform_system == 'Darwin' and platform_machine == 'x86_64'
-
-# skl2onnx requires PassiveAggressiveClassifier which is not present in scikit-learn 1.10.0
-# https://github.com/onnx/sklearn-onnx/issues/1286
-scikit-learn < 1.10.0
