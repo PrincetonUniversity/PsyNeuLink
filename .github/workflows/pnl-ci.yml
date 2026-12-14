@@ -61,7 +61,7 @@ jobs:
           # run without pytorch on windows python 3.12
           - python-version: '3.12'
             os: windows
-            arch: 'default'
+            arch: 'arm64'
             torch: 'notorch'
 
           # fp32 run on linux arm64 python 3.12
