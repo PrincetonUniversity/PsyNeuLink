@@ -42,7 +42,7 @@ def _starts(chains, size, seed=0, scale=2.0):
 
 @pytest.fixture(scope="module")
 def gaussian_draws():
-    config = NUTSConfig(draws=500, warmup=300, chains=2, seed=1)
+    config = NUTSConfig(draws=2000, warmup=300, chains=2, seed=1)
     return run_nuts(_gaussian_target(), _starts(2, 3), config)
 
 
@@ -61,7 +61,7 @@ def test_sampler_reports_a_clean_run_on_a_smooth_target(gaussian_draws):
     assert diagnostics.warnings == ()
     assert np.all(diagnostics.accept_rate > 0.6)
     assert np.all(diagnostics.step_size > 0)
-    assert draws.shape == (2, 500, 3)
+    assert draws.shape == (2, 2000, 3)
 
 
 def test_sampler_reports_the_mean_acceptance_probability():
@@ -106,6 +106,8 @@ def test_sampler_checks_it_was_given_one_start_per_chain():
     # Counts that are not whole numbers, which would otherwise fail part-way through a run.
     ({"draws": 4.0}, "whole number"),
     ({"max_tree_depth": float("nan")}, "whole number"),
+    ({"seed": -1}, "seed"),
+    ({"seed": 2**64 - 1, "chains": 2}, "seed"),
     ({"chains": True}, "whole number"),
     ({"warmup": 0}, "at least 1"),
     ({"chains": 0}, "at least 1"),
@@ -282,6 +284,19 @@ def test_chains_that_disagree_about_a_participant_are_not_converged(group):
     assert by_subject.idxmax() == 0 and by_subject.max() > 1.1
     assert np.all(by_subject.drop(0) < 1.05)
     assert results.worst_r_hat == by_subject.max()
+    assert not results.converged
+
+
+@pytest.mark.parametrize("table", ["convergence", "subject_posteriors"])
+def test_undefined_r_hat_prevents_convergence(group, table):
+    terms, *_ = group
+    posterior = HierarchicalNeuralPosterior(terms, LOWER, UPPER)
+    draws = np.random.default_rng(0).normal(size=(2, 1000, posterior.size))
+    results = _results_from(draws, posterior)
+    assert results.converged
+    frame = getattr(results, table)
+    frame.loc[frame.index[0], "r_hat"] = np.nan
+    assert np.isnan(results.worst_r_hat)
     assert not results.converged
 
 

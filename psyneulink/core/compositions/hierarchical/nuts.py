@@ -119,7 +119,8 @@ class NUTSConfig:
         evaluations.
 
     seed : int
-        Seeds both the starting points and the sampler's own randomness.
+        Seeds both the starting points and the sampler's own randomness. Chain seeds
+        run from ``seed`` through ``seed + chains - 1`` and must fit in an unsigned 64-bit integer.
     """
 
     draws: int = 1000
@@ -141,6 +142,8 @@ class NUTSConfig:
             raise ValueError("warmup must be at least 1")
         if self.chains < 1:
             raise ValueError("chains must be at least 1")
+        if self.seed < 0 or int(self.seed) + int(self.chains) - 1 >= 2**64:
+            raise ValueError("seed and all per-chain seeds must be in [0, 2**64)")
         if not 0.0 < self.target_accept < 1.0:
             raise ValueError("target_accept must lie strictly between 0 and 1")
         if self.max_tree_depth < 1:
@@ -243,7 +246,7 @@ def run_nuts(log_prob, initial_points, config=None):
                     initial_params={"q": start}, disable_progbar=True, hook_fn=record)
         # Each chain seeded from config.seed, without changing the caller's random state.
         with torch.random.fork_rng():
-            torch.manual_seed(config.seed + index)
+            torch.manual_seed(int(config.seed) + index)
             mcmc.run()
         chains.append(mcmc.get_samples()["q"].detach().numpy())
         divergences.append(reported["divergences"])

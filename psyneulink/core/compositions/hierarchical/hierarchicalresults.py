@@ -320,8 +320,13 @@ class HierarchicalSamplingResults:
 
     @property
     def worst_r_hat(self):
-        """The largest ``r_hat`` of any group-level quantity or participant parameter."""
-        return float(max(self.convergence["r_hat"].max(), self.subject_posteriors["r_hat"].max()))
+        """The largest group or participant ``r_hat``, or NaN if any is undefined."""
+        # A constant chain can produce an undefined R-hat. Propagate it so the
+        # fit cannot pass on the strength of the remaining parameters alone.
+        return float(np.max(np.concatenate([
+            self.convergence["r_hat"].to_numpy(),
+            self.subject_posteriors["r_hat"].to_numpy(),
+        ])))
 
     @property
     def converged(self):
