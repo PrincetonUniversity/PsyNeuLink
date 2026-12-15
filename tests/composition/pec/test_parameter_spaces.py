@@ -126,16 +126,22 @@ def test_parameter_spaces_reach_model_simulations(method, spec):
         ),
     )
     pec.run(inputs={node: [[1.]]})
+    # The optimizer proposes doubles. LLVM rounds the slope to its execution
+    # precision before the objective receives the simulated value as a Python float.
+    dtype = np.float32 if pytest.helpers.llvm_current_fp_precision() == "fp32" else np.float64
     fitted = next(iter(pec.optimized_parameter_values.values()))
-    assert pec.optimal_value == pytest.approx((fitted - 8e-7) ** 2, abs=1e-25)
+    assert pec.optimal_value == pytest.approx((float(dtype(fitted)) - 8e-7) ** 2, abs=1e-25)
     assert len(evaluated) >= 8
-    assert all(0. <= v <= 3e-6 for v in evaluated)
+    upper = float(dtype(CONTINUOUS["bounds"][1]))
+    choices = np.asarray(CHOICES["values"], dtype=dtype).tolist()
+    assert all(0. <= v <= upper for v in evaluated)
     if spec == CHOICES:
-        assert set(evaluated) <= set(CHOICES["values"])
+        assert set(evaluated) <= set(choices)
     elif spec == GRID:
-        np.testing.assert_allclose(np.array(evaluated) / 1e-6, np.round(np.array(evaluated) / 1e-6))
+        grid = np.asarray([0., 1e-6, 2e-6, 3e-6], dtype=dtype).tolist()
+        assert set(evaluated) <= set(grid)
     else:
-        assert any(0. < v < 3e-6 and v not in CHOICES["values"] for v in evaluated)
+        assert any(0. < v < upper and v not in choices for v in evaluated)
 
 
 @pytest.mark.parametrize("spec", [GRID, CHOICES], ids=["grid", "choices"])
