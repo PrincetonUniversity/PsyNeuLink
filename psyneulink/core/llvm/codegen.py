@@ -186,7 +186,7 @@ class UserDefinedFunctionVisitor(ast.NodeVisitor):
     def visit_USub(self, node):
         def _usub(builder, x):
             assert helpers.is_floating_point(x)
-            return helpers.fneg(builder, x)
+            return builder.fneg(x)
 
         return _usub
 
