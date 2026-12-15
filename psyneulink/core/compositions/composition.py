@@ -4375,6 +4375,8 @@ class Composition(Composition_Base, metaclass=ComponentsMeta):
 
         # Compiled resources
         self._compilation_data = self._CompilationData(owner=self)
+        # Direct execute() calls would otherwise keep compiled resources alive in the parameter log.
+        self._compilation_data.execution.loggable = False
 
         # If a PreferenceSet was provided, assign to instance
         _assign_prefs(self, prefs, BasePreferenceSet)

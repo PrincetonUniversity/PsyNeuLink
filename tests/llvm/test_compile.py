@@ -9,17 +9,19 @@ DIM_Y=2000
 
 
 @pytest.mark.llvm
-def test_cleanup_releases_command_line_execution_cache():
+def test_direct_execute_keeps_llvm_cache_out_of_parameter_log():
     node = pnl.TransferMechanism(function=pnl.Linear(slope=2.0))
     composition = pnl.Composition(pathways=node)
-    # Direct execute calls use COMMAND_LINE context, which normally logs
-    # parameter values. Cleanup must release that reference to the cache too.
+    # Direct execute calls normally log parameter values in COMMAND_LINE context.
     composition.execute(inputs={node: [3.0]}, execution_mode=pnl.ExecutionMode._LLVMPerNode)
-    assert composition._compilation_data.execution.values
+    execution = composition._compilation_data.execution
+    assert execution.values
+    assert not execution.log
+
     pnlvm.cleanup(check_leaks=False)
-    assert not composition._compilation_data.execution.values
-    assert not composition._compilation_data.execution.log
+    assert not execution.values
     assert not pnlvm.CompExecution.active_executions
+
     result = composition.execute(inputs={node: [4.0]}, execution_mode=pnl.ExecutionMode._LLVMPerNode)
     np.testing.assert_allclose(result, [[8.0]])
 
