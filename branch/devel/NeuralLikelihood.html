@@ -10,7 +10,7 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Neural Likelihoods &mdash; PsyNeuLink 0.21.1.0+24.gad0df408d documentation</title>
+  <title>Neural Likelihoods &mdash; PsyNeuLink 0.21.1.0+33.gb41bfb142 documentation</title>
   
 
   
@@ -101,7 +101,7 @@
               
               
                 <div class="version">
-                  0.21.1.0+24
+                  0.21.1.0+33
                 </div>
               
             
@@ -256,8 +256,8 @@ one saved with its <a class="reference internal" href="#psyneulink.core.componen
 <strong>likelihood_estimator_kwargs</strong>:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pec</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">ParameterEstimationComposition</span><span class="p">(</span>
     <span class="n">nodes</span><span class="o">=</span><span class="p">[</span><span class="n">comp</span><span class="p">],</span>
-    <span class="n">parameters</span><span class="o">=</span><span class="p">{(</span><span class="s2">"rate"</span><span class="p">,</span> <span class="n">decision</span><span class="p">):</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">1.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">1000</span><span class="p">),</span>
-                <span class="p">(</span><span class="s2">"threshold"</span><span class="p">,</span> <span class="n">decision</span><span class="p">):</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)},</span>
+    <span class="n">parameters</span><span class="o">=</span><span class="p">{(</span><span class="s2">"rate"</span><span class="p">,</span> <span class="n">decision</span><span class="p">):</span> <span class="p">{</span><span class="s2">"bounds"</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="mf">1.5</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">)},</span>
+                <span class="p">(</span><span class="s2">"threshold"</span><span class="p">,</span> <span class="n">decision</span><span class="p">):</span> <span class="p">{</span><span class="s2">"bounds"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">)}},</span>
     <span class="n">outcome_variables</span><span class="o">=</span><span class="p">[</span><span class="n">decision</span><span class="o">.</span><span class="n">output_ports</span><span class="p">[</span><span class="n">pnl</span><span class="o">.</span><span class="n">DECISION_OUTCOME</span><span class="p">],</span>
                        <span class="n">decision</span><span class="o">.</span><span class="n">output_ports</span><span class="p">[</span><span class="n">pnl</span><span class="o">.</span><span class="n">RESPONSE_TIME</span><span class="p">]],</span>
     <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span>
@@ -510,7 +510,7 @@ from training (<code class="docutils literal notranslate"><span class="pre">val_
        <script type="text/javascript" id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
          <script src="_static/jquery.js?v=5d32c60e"></script>
          <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-         <script src="_static/documentation_options.js?v=98f0004a"></script>
+         <script src="_static/documentation_options.js?v=4b167565"></script>
          <script src="_static/doctools.js?v=9bcbadda"></script>
          <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
      
