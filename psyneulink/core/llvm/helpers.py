@@ -184,10 +184,6 @@ def umul_lo_hi(builder, a, b):
     return lo, hi
 
 
-def fneg(builder, val, name=""):
-    return builder.fsub(val.type(-0.0), val, name)
-
-
 def exp(ctx, builder, x):
     exp_f = ctx.get_builtin("exp", [x.type])
     return builder.call(exp_f, [x])

@@ -1672,8 +1672,7 @@ class LinearCombination(
             # ptr2 = builder.gep(vo, [index])
             # val1 = builder.load(ptr1)
             # val2 = builder.load(ptr2)
-            # log_f = ctx.get_builtin("log", [ctx.float_ty])
-            # log = builder.call(log_f, [val2])
+            # log = pnlvm.helpers.log(ctx, builder, val2)
             # prod = builder.fmul(val1, log)
         else:
             assert False, "Unknown operation: {}".format(operation)
