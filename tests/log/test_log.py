@@ -1168,6 +1168,18 @@ class TestLog:
         t.log.nparray()
         t.log.nparray_dictionary()
 
+    def test_composition_loggable_items(self):
+        # 'mod_' is also the prefix for modulated parameters
+        A = pnl.ProcessingMechanism(name='mod_A')
+        B = pnl.ProcessingMechanism(name='B')
+        comp = pnl.Composition(pathways=[A, B], controller=pnl.ControlMechanism(name='ctl'))
+        proj = B.path_afferents[0]
+
+        comp.set_log_conditions(proj.name)
+
+        assert comp.loggable_items[proj.name] == 'EXECUTION'
+        assert comp.loggable_items['ctl'] == 'OFF'
+
 
 class TestClearLog:
 
