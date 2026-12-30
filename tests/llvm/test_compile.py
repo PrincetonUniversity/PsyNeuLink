@@ -3,9 +3,29 @@ import numpy as np
 import pytest
 
 from psyneulink.core import llvm as pnlvm
+import psyneulink as pnl
 
 DIM_X=1000
 DIM_Y=2000
+
+
+@pytest.mark.llvm
+def test_direct_execute_keeps_llvm_cache_out_of_parameter_log():
+    node = pnl.TransferMechanism(function=pnl.Linear(slope=2.0))
+    composition = pnl.Composition(pathways=node)
+    # Direct execute calls normally log parameter values in COMMAND_LINE context.
+    composition.execute(inputs={node: [3.0]}, execution_mode=pnl.ExecutionMode._LLVMPerNode)
+    execution = composition._compilation_data.execution
+    assert execution.values
+    assert not execution.log
+
+    pnlvm.cleanup(check_leaks=False)
+    assert not execution.values
+    assert not pnlvm.CompExecution.active_executions
+
+    result = composition.execute(inputs={node: [4.0]}, execution_mode=pnl.ExecutionMode._LLVMPerNode)
+    np.testing.assert_allclose(result, [[8.0]])
+
 
 @pytest.mark.llvm
 def test_recompile():
