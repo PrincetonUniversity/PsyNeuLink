@@ -8,9 +8,6 @@ from psyneulink.core.globals.context import Context
 from psyneulink.core.globals.parameters import ParameterError
 
 
-pytestmark = pytest.mark.usefixtures('set_threads_to_one')
-
-
 def _make_pec(*, policy=None, estimates=8, seed=29, same_seed=True, nested=False, lca=False, streams=2):
     source = pnl.ProcessingMechanism(name='Input')
     if lca:

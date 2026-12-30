@@ -4,10 +4,6 @@ from typing import cast
 
 from psyneulink.core.globals import get_num_threads, set_num_threads, reset_num_threads
 
-# Use the restore_num_threads fixture for these tests to ensure thread globals are restored
-pytestmark = pytest.mark.usefixtures("restore_num_threads")
-
-
 def test_set_get_reset_roundtrip():
     """Round-trip set/get/reset and verify common env vars are updated."""
     original = get_num_threads()
@@ -29,19 +25,12 @@ def test_set_get_reset_roundtrip():
         assert get_num_threads() == original
 
 
-def test_set_invalid_types_and_values():
+@pytest.mark.parametrize(("value", "error_type"), [(2.5, TypeError), ("4", TypeError), (0, ValueError), (-1, ValueError)])
+def test_set_invalid_types_and_values(value, error_type):
     """Invalid inputs should raise appropriate exceptions."""
     # Non-int types (use cast to avoid static type-checker warnings while still passing non-int at runtime)
-    with pytest.raises(TypeError):
-        set_num_threads(cast(int, 2.5))
-    with pytest.raises(TypeError):
-        set_num_threads(cast(int, "4"))
-
-    # Invalid ints
-    with pytest.raises(ValueError):
-        set_num_threads(0)
-    with pytest.raises(ValueError):
-        set_num_threads(-1)
+    with pytest.raises(error_type):
+        set_num_threads(cast(int, value))
 
 
 def test_reset_num_threads():

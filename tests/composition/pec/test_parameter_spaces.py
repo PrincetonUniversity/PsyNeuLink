@@ -9,8 +9,6 @@ import psyneulink as pnl
 from psyneulink.core.components.functions.nonstateful.parameterspace import _parse_parameter_space
 from psyneulink.core.compositions.hierarchical.subjectlikelihood import ParameterSchema
 
-pytestmark = pytest.mark.usefixtures("set_threads_to_one")
-
 CONTINUOUS = {"bounds": (0., 3e-6)}
 GRID = {"bounds": (0., 3e-6), "step": 1e-6}
 CHOICES = {"values": [0., 1e-6, 3e-6]}
