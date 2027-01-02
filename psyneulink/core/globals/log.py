@@ -749,7 +749,7 @@ class Log:
         if item_str.startswith(MODULATED_PARAMETER_PREFIX):
             try:
                 return self.owner.parameter_ports[item_str[len(MODULATED_PARAMETER_PREFIX):]].parameters.value
-            except (AttributeError, TypeError):
+            except (AttributeError, KeyError, TypeError):
                 pass
 
         try:
@@ -1911,12 +1911,12 @@ class CompositionLog(Log):
         if param is None:
             try:
                 return self.owner.nodes[item_str].parameters.value
-            except (AttributeError, TypeError):
+            except (AttributeError, KeyError, TypeError):
                 pass
 
             try:
                 return self.owner.projections[item_str].parameters.value
-            except (AttributeError, TypeError):
+            except (AttributeError, KeyError, TypeError):
                 pass
 
             try:
